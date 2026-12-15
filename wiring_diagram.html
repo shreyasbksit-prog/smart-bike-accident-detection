@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Bike Accident Detection — Wiring Diagram (ESP32)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1220px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    .subtitle { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .svg-wrap {
+      overflow-x: auto;
+      background: #0b1220;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 12px;
+    }
+    svg { display: block; width: 100%; min-width: 980px; height: auto; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--accent); font-weight: 600; }
+    code {
+      background: #0b1220;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.86rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .err { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Smart Bike Accident Detection — Wiring &amp; Diagnostic Diagram</h1>
+    <p class="subtitle">Matches <code>bike_accident_detection/bike_accident_detection.ino</code> (ESP32 Dev Module, 115200 baud)</p>
+
+    <div class="card">
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1160 690" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#38bdf8"/>
+            </marker>
+            <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#22c55e"/>
+            </marker>
+            <marker id="arrowOrange" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#f59e0b"/>
+            </marker>
+          </defs>
+
+          <!-- Legend -->
+          <rect x="20" y="14" width="1120" height="44" rx="8" fill="#111c33" stroke="#334155"/>
+          <line x1="40" y1="36" x2="72" y2="36" stroke="#ef4444" stroke-width="3"/>
+          <text x="80" y="40" fill="#fca5a5" font-size="13" font-family="system-ui">Power (3.3V / 5V)</text>
+          <line x1="230" y1="36" x2="262" y2="36" stroke="#64748b" stroke-width="3"/>
+          <text x="270" y="40" fill="#cbd5e1" font-size="13" font-family="system-ui">GND (Common Ground)</text>
+          <line x1="450" y1="36" x2="482" y2="36" stroke="#a855f7" stroke-width="3"/>
+          <text x="490" y="40" fill="#d8b4fe" font-size="13" font-family="system-ui">I2C (SDA / SCL)</text>
+          <line x1="635" y1="36" x2="667" y2="36" stroke="#38bdf8" stroke-width="3"/>
+          <text x="675" y="40" fill="#7dd3fc" font-size="13" font-family="system-ui">UART TX / RX (Crossed!)</text>
+          <line x1="870" y1="36" x2="902" y2="36" stroke="#f59e0b" stroke-width="3"/>
+          <text x="910" y="40" fill="#fde68a" font-size="13" font-family="system-ui">Buzzer / Button GPIO</text>
+
+          <!-- Common Ground Rail at bottom -->
+          <line x1="60" y1="620" x2="1100" y2="620" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+          <text x="485" y="646" fill="#cbd5e1" font-size="14" font-weight="bold" font-family="system-ui">COMMON GROUND (GND) BUS — ALL MODULES MUST SHARE THIS GND</text>
+
+          <!-- ================= ESP32 CENTER ================= -->
+          <rect x="430" y="110" width="300" height="440" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+          <rect x="455" y="126" width="250" height="44" rx="8" fill="#0f172a" stroke="#334155"/>
+          <text x="580" y="153" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="bold" font-family="system-ui">ESP32 Dev Module</text>
+
+          <!-- ESP32 Left Pins -->
+          <g font-family="Consolas, monospace" font-size="13" fill="#e2e8f0">
+            <rect x="422" y="192" width="16" height="16" rx="3" fill="#ef4444"/><text x="446" y="205">3V3</text>
+            <rect x="422" y="232" width="16" height="16" rx="3" fill="#a855f7"/><text x="446" y="245">GPIO 21 (SDA)</text>
+            <rect x="422" y="268" width="16" height="16" rx="3" fill="#a855f7"/><text x="446" y="281">GPIO 22 (SCL)</text>
+
+            <rect x="422" y="340" width="16" height="16" rx="3" fill="#38bdf8"/><text x="446" y="353">GPIO 16 (RX2)</text>
+            <rect x="422" y="376" width="16" height="16" rx="3" fill="#22c55e"/><text x="446" y="389">GPIO 17 (TX2)</text>
+
+            <rect x="422" y="452" width="16" height="16" rx="3" fill="#f59e0b"/><text x="446" y="465">GPIO 25 (Buzzer +)</text>
+            <rect x="422" y="492" width="16" height="16" rx="3" fill="#f59e0b"/><text x="446" y="505">GPIO 14 (Button)</text>
+          </g>
+
+          <!-- ESP32 Right Pins -->
+          <g font-family="Consolas, monospace" font-size="13" fill="#e2e8f0" text-anchor="end">
+            <rect x="722" y="210" width="16" height="16" rx="3" fill="#38bdf8"/><text x="714" y="223">GPIO 26 (RX1)</text>
+            <rect x="722" y="250" width="16" height="16" rx="3" fill="#22c55e"/><text x="714" y="263">GPIO 27 (TX1)</text>
+            <rect x="722" y="300" width="16" height="16" rx="3" fill="#475569"/><text x="714" y="313" fill="#94a3b8">GPIO 4 (PWRKEY opt.)</text>
+            <rect x="722" y="505" width="16" height="16" rx="3" fill="#64748b"/><text x="714" y="518">GND</text>
+          </g>
+          <!-- ESP32 GND down to bus -->
+          <path d="M 738 513 L 765 513 L 765 620" fill="none" stroke="#64748b" stroke-width="3"/>
+
+          <!-- ================= MPU6050 TOP LEFT ================= -->
+          <rect x="35" y="110" width="260" height="175" rx="12" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+          <text x="165" y="138" text-anchor="middle" fill="#e9d5ff" font-size="16" font-weight="bold" font-family="system-ui">MPU6050 (IMU Sensor)</text>
+          <text x="165" y="156" text-anchor="middle" fill="#4ade80" font-size="12" font-family="system-ui">I2C address 0x68</text>
+          <g font-family="Consolas, monospace" font-size="13" fill="#e2e8f0" text-anchor="end">
+            <text x="275" y="204">VCC</text><rect x="287" y="192" width="14" height="14" rx="3" fill="#ef4444"/>
+            <text x="275" y="228">GND</text><rect x="287" y="216" width="14" height="14" rx="3" fill="#64748b"/>
+            <text x="275" y="252">SDA</text><rect x="287" y="240" width="14" height="14" rx="3" fill="#a855f7"/>
+            <text x="275" y="274">SCL</text><rect x="287" y="262" width="14" height="14" rx="3" fill="#a855f7"/>
+          </g>
+          <!-- MPU6050 Wires -->
+          <path d="M 301 199 L 422 199" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+          <path d="M 301 223 L 325 223 L 325 620" fill="none" stroke="#64748b" stroke-width="2.5"/>
+          <path d="M 301 247 L 365 247 L 365 240 L 422 240" fill="none" stroke="#a855f7" stroke-width="2.5"/>
+          <path d="M 301 269 L 355 269 L 355 276 L 422 276" fill="none" stroke="#a855f7" stroke-width="2.5"/>
+
+          <!-- ================= NEO-6M GPS MIDDLE LEFT ================= -->
+          <rect x="35" y="305" width="260" height="145" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="165" y="332" text-anchor="middle" fill="#bae6fd" font-size="16" font-weight="bold" font-family="system-ui">NEO-6M GPS Module</text>
+          <text x="165" y="350" text-anchor="middle" fill="#fbbf24" font-size="12" font-family="system-ui">UART 9600 baud (Cross TX/RX!)</text>
+          <g font-family="Consolas, monospace" font-size="13" fill="#e2e8f0" text-anchor="end">
+            <text x="275" y="378">VCC (3.3-5V)</text><rect x="287" y="366" width="14" height="14" rx="3" fill="#ef4444"/>
+            <text x="275" y="400">GND</text><rect x="287" y="388" width="14" height="14" rx="3" fill="#64748b"/>
+            <text x="275" y="422">TX</text><rect x="287" y="410" width="14" height="14" rx="3" fill="#38bdf8"/>
+            <text x="275" y="442">RX</text><rect x="287" y="430" width="14" height="14" rx="3" fill="#22c55e"/>
+          </g>
+          <!-- GPS Wires -->
+          <path d="M 301 373 L 340 373 L 340 199 L 422 199" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="6,3"/>
+          <path d="M 301 395 L 315 395 L 315 620" fill="none" stroke="#64748b" stroke-width="2.5"/>
+          <path d="M 301 417 L 385 417 L 385 348 L 414 348" fill="none" stroke="#38bdf8" stroke-width="2.8" marker-end="url(#arrowBlue)"/>
+          <path d="M 422 384 L 398 384 L 398 437 L 309 437" fill="none" stroke="#22c55e" stroke-width="2.8" marker-end="url(#arrowGreen)"/>
+
+          <!-- ================= BUZZER & BUTTON BOTTOM LEFT ================= -->
+          <rect x="35" y="468" width="260" height="64" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+          <text x="140" y="495" text-anchor="middle" fill="#fde68a" font-size="15" font-weight="bold" font-family="system-ui">Active Buzzer</text>
+          <text x="140" y="516" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="system-ui">+ to GPIO 25, - to GND</text>
+          <text x="278" y="492" text-anchor="end" font-family="Consolas, monospace" font-size="13" fill="#fde68a">+</text>
+          <text x="278" y="518" text-anchor="end" font-family="Consolas, monospace" font-size="13" fill="#cbd5e1">-</text>
+          <path d="M 295 487 L 372 487 L 372 460 L 422 460" fill="none" stroke="#f59e0b" stroke-width="2.8"/>
+          <path d="M 295 513 L 305 513 L 305 620" fill="none" stroke="#64748b" stroke-width="2.5"/>
+
+          <rect x="35" y="544" width="260" height="60" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+          <text x="140" y="570" text-anchor="middle" fill="#fde68a" font-size="15" font-weight="bold" font-family="system-ui">Cancel Push Button</text>
+          <text x="140" y="590" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="system-ui">INPUT_PULLUP (press = LOW)</text>
+          <text x="278" y="566" text-anchor="end" font-family="Consolas, monospace" font-size="12" fill="#fde68a">Leg1</text>
+          <text x="278" y="592" text-anchor="end" font-family="Consolas, monospace" font-size="12" fill="#cbd5e1">Leg2</text>
+          <path d="M 295 562 L 385 562 L 385 500 L 422 500" fill="none" stroke="#f59e0b" stroke-width="2.8"/>
+          <path d="M 295 588 L 300 588 L 300 620" fill="none" stroke="#64748b" stroke-width="2.5"/>
+
+          <!-- ================= A7670C 4G MODEM RIGHT ================= -->
+          <rect x="830" y="110" width="305" height="310" rx="12" fill="#1e293b" stroke="#ef4444" stroke-width="2.5"/>
+          <text x="982" y="140" text-anchor="middle" fill="#fecaca" font-size="17" font-weight="bold" font-family="system-ui">A7670C 4G SIM Module</text>
+          <text x="982" y="160" text-anchor="middle" fill="#f87171" font-size="12" font-weight="bold" font-family="system-ui">UART 115200 baud · SMS + Voice call</text>
+
+          <g font-family="Consolas, monospace" font-size="13" fill="#e2e8f0">
+            <rect x="822" y="210" width="14" height="14" rx="3" fill="#38bdf8"/><text x="844" y="222">TXD</text>
+            <rect x="822" y="250" width="14" height="14" rx="3" fill="#22c55e"/><text x="844" y="262">RXD</text>
+            <rect x="822" y="300" width="14" height="14" rx="3" fill="#475569"/><text x="844" y="312" fill="#94a3b8">PWRKEY (unused)</text>
+            <rect x="822" y="350" width="14" height="14" rx="3" fill="#ef4444"/><text x="844" y="362">VCC / 5V (2A!)</text>
+            <rect x="822" y="388" width="14" height="14" rx="3" fill="#64748b"/><text x="844" y="400">GND</text>
+          </g>
+
+          <!-- Antenna & SIM Box inside A7670C -->
+          <rect x="975" y="185" width="140" height="75" rx="8" fill="#0f172a" stroke="#f59e0b"/>
+          <text x="1045" y="210" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="bold" font-family="system-ui">Nano/Micro SIM</text>
+          <text x="1045" y="230" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="system-ui">4G + SMS/Voice plan</text>
+          <text x="1045" y="246" text-anchor="middle" fill="#f87171" font-size="11" font-family="system-ui">No PIN lock!</text>
+
+          <rect x="975" y="275" width="140" height="60" rx="8" fill="#0f172a" stroke="#38bdf8"/>
+          <text x="1045" y="301" text-anchor="middle" fill="#bae6fd" font-size="13" font-weight="bold" font-family="system-ui">LTE Antenna</text>
+          <text x="1045" y="320" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="system-ui">Snap onto MAIN/ANT</text>
+
+          <!-- Modem UART Crossed Wires -->
+          <path d="M 822 217 L 746 217" fill="none" stroke="#38bdf8" stroke-width="2.8" marker-end="url(#arrowBlue)"/>
+          <path d="M 738 258 L 814 258" fill="none" stroke="#22c55e" stroke-width="2.8" marker-end="url(#arrowGreen)"/>
+          <text x="780" y="206" text-anchor="middle" fill="#7dd3fc" font-size="11" font-family="system-ui">TXD → RX1</text>
+          <text x="780" y="247" text-anchor="middle" fill="#86efac" font-size="11" font-family="system-ui">TX1 → RXD</text>
+
+          <!-- Modem GND -->
+          <path d="M 822 395 L 795 395 L 795 620" fill="none" stroke="#64748b" stroke-width="2.8"/>
+
+          <!-- ================= EXTERNAL POWER SUPPLY BOTTOM RIGHT ================= -->
+          <rect x="830" y="455" width="305" height="125" rx="12" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+          <text x="982" y="484" text-anchor="middle" fill="#fca5a5" font-size="16" font-weight="bold" font-family="system-ui">Dedicated 5V / 2A+ Supply</text>
+          <text x="982" y="505" text-anchor="middle" fill="#cbd5e1" font-size="12" font-family="system-ui">(or external USB / Li-Ion battery)</text>
+          <text x="982" y="527" text-anchor="middle" fill="#fbbf24" font-size="12" font-family="system-ui">Do NOT power A7670C from ESP32 3V3!</text>
+          <text x="982" y="547" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="system-ui">Weak power causes SIM / network failure</text>
+
+          <!-- External Power to Modem -->
+          <path d="M 830 482 L 775 482 L 775 357 L 822 357" fill="none" stroke="#ef4444" stroke-width="3"/>
+          <path d="M 830 555 L 810 555 L 810 620" fill="none" stroke="#64748b" stroke-width="3"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2 style="margin-top:0; font-size:1.15rem;">Expected Boot Log (Serial Monitor, 115200)</h2>
+        <ul>
+          <li><span class="badge ok">OK</span> <strong>MPU6050:</strong> prints <code>MPU6050 OK</code>, then the upright reference after calibration.</li>
+          <li><span class="badge ok">OK</span> <strong>A7670C:</strong> answers <code>AT</code>, SIM <code>READY</code>, then <code>registered.</code> and a <code>+CSQ</code> signal line.</li>
+          <li><span class="badge ok">OK</span> <strong>GPS:</strong> type <code>s</code> to print the current latitude / longitude.</li>
+          <li><span class="badge ok">OK</span> <strong>Buzzer:</strong> two short beeps = system armed.</li>
+          <li><span class="badge warn">TEST</span> Type <code>t</code> to simulate a crash (20 s cancel window, then SMS + call).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0; font-size:1.15rem;">If SMS / Calls Fail — Checklist</h2>
+        <ul>
+          <li><strong>1. Check the SIM Card:</strong> Ensure a working SIM is fully clicked in, facing the right way, and has <strong>no SIM PIN lock</strong>.</li>
+          <li><strong>2. Check Modem Power (Critical):</strong> The A7670C needs <strong>5V @ 2A peak</strong> (per your breakout board) and its <code>GND</code> connected to ESP32 <code>GND</code>. ESP32's <code>3V3</code> pin cannot power it reliably.</li>
+          <li><strong>3. Attach LTE Antenna:</strong> Without the antenna, <code>Network: NOT registered</code> will persist.</li>
+          <li><strong>4. Check Carrier / Plan:</strong> Use a SIM with active SMS &amp; outgoing voice balance (e.g., Airtel/Vi/BSNL; 4G-only Jio SIMs often fail standard GSM voice/text AT commands without IMS/VoLTE setup).</li>
+          <li><strong>5. Wait the 20s Cancel Window:</strong> After an impact, the buzzer beeps for <strong>20 seconds</strong> before SMS/call begins.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0; font-size:1.15rem;">Pin-to-Pin Reference Table</h2>
+      <table>
+        <thead>
+          <tr><th>Module</th><th>Module Pin</th><th>ESP32 Pin</th><th>Code Macro</th><th>Important Note</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>MPU6050</td><td><code>SDA</code> / <code>SCL</code></td><td><code>GPIO 21</code> / <code>GPIO 22</code></td><td><code>SDA_PIN</code> / <code>SCL_PIN</code></td><td>Power with <code>3V3</code> + <code>GND</code></td></tr>
+          <tr><td>NEO-6M GPS</td><td><code>TX</code> →<br/><code>RX</code> ←</td><td><code>GPIO 16</code> (RX2)<br/><code>GPIO 17</code> (TX2)</td><td><code>GPS_RX_PIN</code><br/><code>GPS_TX_PIN</code></td><td>Crossed TX↔RX, <code>9600</code> baud; needs outdoor sky view for fix</td></tr>
+          <tr><td>A7670C (4G)</td><td><code>TXD</code> →<br/><code>RXD</code> ←</td><td><code>GPIO 26</code> (RX1)<br/><code>GPIO 27</code> (TX1)</td><td><code>MODEM_RX_PIN</code><br/><code>MODEM_TX_PIN</code></td><td>115200 baud; needs SIM (no PIN), LTE antenna and a 5V 2A supply</td></tr>
+          <tr><td>Buzzer</td><td><code>+</code> / <code>-</code></td><td><code>GPIO 25</code> / <code>GND</code></td><td><code>BUZZER_PIN</code></td><td>Active buzzer</td></tr>
+          <tr><td>Cancel Button</td><td>Leg 1 / Leg 2</td><td><code>GPIO 14</code> / <code>GND</code></td><td><code>BUTTON_PIN</code></td><td>Uses internal <code>INPUT_PULLUP</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
